@@ -54,3 +54,6 @@ USE_TZ = True
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 INVENTORY_JSON_PATH = BASE_DIR / "data" / "inventory.json"
+INVENTORY_DB_PATH = Path(os.environ.get(
+    "FOODSTORAGE_DB", BASE_DIR / "data" / "foodstorage.sqlite",
+))

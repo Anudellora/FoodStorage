@@ -11,6 +11,7 @@ htmlcov/
 data/inventory.json
 data/.*.tmp
 data/django.sqlite3
+data/foodstorage.sqlite
 data/*-journal
 data/*-wal
 data/*-shm

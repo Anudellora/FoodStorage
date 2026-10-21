@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Срочные партии{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'pantry:list' %}">← Все партии</a>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">В ПЕРВУЮ ОЧЕРЕДЬ</p>
+      <h1>Обратите внимание</h1>
+      <p class="muted">Просроченные партии и те, чей срок истекает в ближайшие три дня.</p>
+    </div>
+    <span class="count-label">Партий: {{ stocks|length }}</span>
+  </div>
+  {% include 'pantry/includes/stock_cards.html' %}
+{% endblock %}

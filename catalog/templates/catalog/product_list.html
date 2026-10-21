@@ -1,12 +1,40 @@
 {% extends 'base.html' %}
 {% block title %}Продукты{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">ВАША КЛАДОВАЯ</p><h1>Продукты</h1><p class="muted">Каталог того, что вы храните дома.</p></div><span class="count-label">Всего: {{ products|length }}</span></div>
-<div class="product-grid">
-  {% for product in products %}
-    {% include 'catalog/includes/product_card.html' %}
-  {% empty %}
-    <div class="empty-state"><h2>Продуктов пока нет</h2><p>Каталог пуст. Добавьте продукты в консольной версии.</p></div>
-  {% endfor %}
-</div>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ВАША КЛАДОВАЯ</p>
+      <h1>Продукты</h1>
+      <p class="muted">Каталог того, что вы храните дома.</p>
+    </div>
+    <span class="count-label">Всего: {{ products|length }}</span>
+  </div>
+  <form method="get" class="filter-form" role="search">
+    <div>
+      <label for="product-query">Поиск по названию</label>
+      <input type="search" id="product-query" name="q" value="{{ query }}" maxlength="120" placeholder="Например, молоко">
+    </div>
+    <button class="button" type="submit">Найти</button>
+    {% if query %}
+      <a class="table-link" href="{% url 'catalog:list' %}">Сбросить</a>
+    {% endif %}
+  </form>
+  {% if error %}
+    <p class="error-message" role="alert">{{ error }}</p>
+  {% endif %}
+  <div class="product-grid">
+    {% for product in products %}
+      {% include 'catalog/includes/product_card.html' %}
+    {% empty %}
+      <div class="empty-state">
+        {% if query %}
+          <h2>Ничего не найдено</h2>
+          <p>Попробуйте другое название или сбросьте поиск.</p>
+        {% else %}
+          <h2>Продуктов пока нет</h2>
+          <p>Каталог пуст.</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
 {% endblock %}

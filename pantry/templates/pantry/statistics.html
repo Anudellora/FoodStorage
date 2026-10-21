@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ОБЩАЯ КАРТИНА</p>
+      <h1>Кладовая в цифрах</h1>
+      <p class="muted">Остатки, партии и сроки — в одном месте.</p>
+    </div>
+  </div>
+  {% if error %}
+    <p class="error-message" role="alert">{{ error }}</p>
+    <a class="button" href="{% url 'homepage:statistics' %}">Сбросить условия</a>
+  {% else %}
+    <section class="metric-grid" aria-label="Статистика запасов">
+      <div class="metric-card">
+        <strong>{{ summary.products }}</strong>
+        <span>продуктов</span>
+      </div>
+      <div class="metric-card">
+        <strong>{{ summary.stocks }}</strong>
+        <span>партий</span>
+      </div>
+      <div class="metric-card">
+        <strong>{{ summary.fresh }}</strong>
+        <span>пригодных партий</span>
+      </div>
+      <div class="metric-card">
+        <strong>{{ summary.expired }}</strong>
+        <span>просроченных партий</span>
+      </div>
+    </section>
+    {% if expiry_range.total %}
+      <p class="muted">Сроки годности партий: от {{ expiry_range.nearest }} до {{ expiry_range.latest }}.</p>
+    {% endif %}
+    <div class="section-heading">
+      <h2>Запас по продуктам</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Остатки отдельно для каждого продукта, включая продукты без партий</caption>
+        <thead>
+          <tr>
+            <th>Продукт</th>
+            <th>Партий</th>
+            <th>Пригодно</th>
+            <th>Минимум</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in product_totals %}
+            <tr>
+              <td>
+                <a href="{% url 'catalog:detail' item.id %}">{{ item.name }}</a>
+              </td>
+              <td>{{ item.batch_count }}</td>
+              <td>{{ item.available_quantity|floatformat:'-2' }} {{ item.unit }}</td>
+              <td>{{ item.minimum_quantity|floatformat:'-2' }} {{ item.unit }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="empty-state">Данных пока нет.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="section-heading">
+      <h2>Пригодные запасы по единицам</h2>
+    </div>
+    <div class="product-grid">
+      {% for item in unit_totals %}
+        <article class="product-card">
+          <h3>{{ item.unit }}</h3>
+          <p class="quantity">{{ item.quantity|floatformat:'-2' }} <span>{{ item.unit }}</span>
+          </p>
+          <p class="muted">Партий: {{ item.batch_count }}</p>
+        </article>
+      {% empty %}
+        <p class="empty-state">Пригодных запасов нет.</p>
+      {% endfor %}
+    </div>
+    <div class="section-heading">
+      <h2>Продукты по числу партий</h2>
+    </div>
+    <form method="get" class="filter-form">
+      <div>
+        <label for="min-batches">Минимальное число партий</label>
+        <input type="number" id="min-batches" name="min_batches" min="0" max="100000" value="{{ threshold }}" required>
+      </div>
+      <button class="button" type="submit">Показать</button>
+    </form>
+    <ul>
+      {% for item in batch_groups %}
+        <li>
+          <a href="{% url 'catalog:detail' item.id %}">{{ item.name }}</a> — партий: {{ item.batch_count }}</li>
+      {% empty %}
+        <li>Продуктов с таким числом партий нет.</li>
+      {% endfor %}
+    </ul>
+    <div class="section-heading">
+      <h2>Пока без партий</h2>
+    </div>
+    <ul>
+      {% for item in without_stocks %}
+        <li>
+          <a href="{% url 'catalog:detail' item.id %}">{{ item.name }}</a>
+        </li>
+      {% empty %}
+        <li>У каждого продукта есть хотя бы одна партия.</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

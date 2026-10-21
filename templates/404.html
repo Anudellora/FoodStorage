@@ -1,5 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}Страница не найдена{% endblock %}
 {% block content %}
-<section class="empty-state"><p class="eyebrow">ОШИБКА 404</p><h1>Здесь пока пусто.</h1><p>Страница не найдена. Проверьте адрес или вернитесь к своей кладовой.</p><a class="button" href="{% url 'homepage:index' %}">На главную →</a></section>
+  <section class="empty-state">
+    <p class="eyebrow">ОШИБКА 404</p>
+    <h1>Здесь пока пусто.</h1>
+    <p>Страница не найдена. Проверьте адрес или вернитесь к своей кладовой.</p>
+    <a class="button" href="{% url 'homepage:index' %}">На главную →</a>
+  </section>
 {% endblock %}

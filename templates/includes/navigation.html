@@ -1,5 +1,7 @@
 <nav class="site-nav" aria-label="Основная навигация">
-  <a href="{% url 'homepage:index' %}" {% if request.resolver_match.app_name == 'homepage' %}aria-current="page"{% endif %}>Обзор</a>
+  <a href="{% url 'homepage:index' %}" {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>Обзор</a>
   <a href="{% url 'catalog:list' %}" {% if request.resolver_match.app_name == 'catalog' %}aria-current="page"{% endif %}>Продукты</a>
   <a href="{% url 'pantry:list' %}" {% if request.resolver_match.app_name == 'pantry' %}aria-current="page"{% endif %}>Партии</a>
+  <a href="{% url 'homepage:shopping' %}" {% if request.resolver_match.url_name == 'shopping' %}aria-current="page"{% endif %}>Покупки</a>
+  <a href="{% url 'homepage:statistics' %}" {% if request.resolver_match.url_name == 'statistics' %}aria-current="page"{% endif %}>Статистика</a>
 </nav>

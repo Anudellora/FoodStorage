@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Запасы на дату{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'pantry:list' %}">← Все партии</a>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ПЛАНИРУЙТЕ ЗАРАНЕЕ</p>
+      <h1>Что останется свежим?</h1>
+      <p class="muted">Партии, срок годности которых не истечёт к выбранной дате.</p>
+    </div>
+  </div>
+  <form method="get" class="filter-form">
+    <div>
+      <label for="available-date">Дата проверки</label>
+      <input type="date" id="available-date" name="date" value="{{ selected_date }}" required>
+    </div>
+    <button type="submit" class="button">Проверить запасы</button>
+  </form>
+  <p class="muted">Проверка срока годности текущих партий. Будущие списания и поступления не прогнозируются.</p>
+  {% if error %}
+    <p class="error-message" role="alert">{{ error }}</p>
+  {% endif %}
+  {% if searched %}
+    <div class="section-heading">
+      <h2>Подходящие партии</h2>
+      <span class="count-label">Найдено: {{ stocks|length }}</span>
+    </div>
+    {% include 'pantry/includes/stock_cards.html' %}
+  {% elif not error %}
+    <p class="empty-state">Выберите дату, чтобы посмотреть пригодные запасы.</p>
+  {% endif %}
+{% endblock %}

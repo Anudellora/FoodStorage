@@ -1,0 +1,19 @@
+<div class="product-grid">
+  {% for stock in stocks %}
+    <article class="product-card">
+      <span class="item-number">ПАРТИЯ / {{ stock.id }}</span>
+      <h2>
+        <a href="{% url 'pantry:detail' stock.id %}">{{ stock.product.name }}</a>
+      </h2>
+      <p class="quantity">{{ stock.quantity|floatformat:'-2' }} <span>{{ stock.product.unit }}</span>
+      </p>
+      <p class="muted">Годен до {{ stock.expiry_date|date:'d.m.Y' }}</p>
+      {% include 'pantry/includes/stock_status.html' %}
+    </article>
+  {% empty %}
+    <div class="empty-state">
+      <h2>Подходящих партий нет</h2>
+      <p>Измените условия поиска или проверьте каталог.</p>
+    </div>
+  {% endfor %}
+</div>

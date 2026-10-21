@@ -1,8 +1,15 @@
 """Изолированные данные для проверки предметной области."""
 
+import os
+
+import django
 import pytest
 
 from storage import deserialize_data
+
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "foodstorage.settings")
+django.setup()
 
 
 @pytest.fixture

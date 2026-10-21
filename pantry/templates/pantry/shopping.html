@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Список покупок{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">НИЧЕГО ЛИШНЕГО</p>
+      <h1>Пора пополнить</h1>
+      <p class="muted">Список покупок на {{ today|date:'d.m.Y' }}. Просроченные партии исключены из остатков.</p>
+    </div>
+    <span class="count-label">Позиций: {{ items|length }}</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Продукты с запасом ниже желаемого минимума</caption>
+      <thead>
+        <tr>
+          <th>Продукт</th>
+          <th>Пригодно</th>
+          <th>Минимум</th>
+          <th>Купить</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>
+              <a href="{% url 'catalog:detail' item.id %}">{{ item.name }}</a>
+            </td>
+            <td>{{ item.available_quantity|floatformat:'-2' }} {{ item.unit }}</td>
+            <td>{{ item.minimum_quantity|floatformat:'-2' }} {{ item.unit }}</td>
+            <td>
+              <strong>{{ item.quantity|floatformat:'-2' }} {{ item.unit }}</strong>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" class="empty-state">Список покупок пуст. Все продукты есть в достаточном количестве.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

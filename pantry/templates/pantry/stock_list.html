@@ -1,8 +1,47 @@
 {% extends 'base.html' %}
 {% block title %}Партии{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">КОНТРОЛЬ СРОКОВ</p><h1>Партии продуктов</h1><p class="muted">Сначала те, которые нужно использовать раньше.</p></div><span class="count-label">Всего: {{ stocks|length }}</span></div>
-<div class="table-wrap"><table><caption class="visually-hidden">Партии по возрастанию срока годности</caption><thead><tr><th>Партия / продукт</th><th>Количество</th><th>Годен до</th><th>Статус</th></tr></thead><tbody>
-{% for stock in stocks %}<tr><td><a href="{% url 'pantry:detail' stock.id %}"><span class="muted">#{{ stock.id }}</span> {{ stock.product.name }}</a></td><td>{{ stock.quantity|floatformat:'-2' }} {{ stock.product.unit }}</td><td>{{ stock.expiry_date|date:'d.m.Y' }}</td><td>{% include 'pantry/includes/stock_status.html' %}</td></tr>{% empty %}<tr><td colspan="4" class="empty-state">Партий пока нет.</td></tr>{% endfor %}
-</tbody></table></div>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">КОНТРОЛЬ СРОКОВ</p>
+      <h1>Партии продуктов</h1>
+      <p class="muted">Сначала те, которые нужно использовать раньше.</p>
+    </div>
+    <span class="count-label">Всего: {{ stocks|length }}</span>
+  </div>
+  <div class="filter-form">
+    <a class="button" href="{% url 'pantry:available' %}">Запасы на выбранную дату →</a>
+    <a class="table-link" href="{% url 'pantry:expiring' %}">Просроченные и срочные партии</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Партии по возрастанию срока годности</caption>
+      <thead>
+        <tr>
+          <th>Партия / продукт</th>
+          <th>Количество</th>
+          <th>Годен до</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stock in stocks %}
+          <tr>
+            <td>
+              <a href="{% url 'pantry:detail' stock.id %}">
+                <span class="muted">#{{ stock.id }}</span> {{ stock.product.name }}</a>
+            </td>
+            <td>{{ stock.quantity|floatformat:'-2' }} {{ stock.product.unit }}</td>
+            <td>{{ stock.expiry_date|date:'d.m.Y' }}</td>
+            <td>{% include 'pantry/includes/stock_status.html' %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" class="empty-state">Партий пока нет.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% endblock %}
