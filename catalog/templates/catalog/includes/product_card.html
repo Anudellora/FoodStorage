@@ -1,0 +1,7 @@
+<article class="product-card">
+  <span class="item-number">ПРОДУКТ / {{ product.id|stringformat:'02d' }}</span>
+  <h2><a href="{% url 'catalog:detail' product.id %}">{{ product.name|default:'Без названия' }}</a></h2>
+  <p class="muted">Минимальный запас</p>
+  <p class="quantity">{{ product.minimum_quantity|floatformat:'-2' }} <span>{{ product.unit }}</span></p>
+  <a class="text-link" href="{% url 'catalog:detail' product.id %}">Подробнее <span aria-hidden="true">↗</span></a>
+</article>

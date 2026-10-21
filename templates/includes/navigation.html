@@ -1,0 +1,5 @@
+<nav class="site-nav" aria-label="Основная навигация">
+  <a href="{% url 'homepage:index' %}" {% if request.resolver_match.app_name == 'homepage' %}aria-current="page"{% endif %}>Обзор</a>
+  <a href="{% url 'catalog:list' %}" {% if request.resolver_match.app_name == 'catalog' %}aria-current="page"{% endif %}>Продукты</a>
+  <a href="{% url 'pantry:list' %}" {% if request.resolver_match.app_name == 'pantry' %}aria-current="page"{% endif %}>Партии</a>
+</nav>

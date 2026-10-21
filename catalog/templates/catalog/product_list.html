@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Продукты{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ВАША КЛАДОВАЯ</p><h1>Продукты</h1><p class="muted">Каталог того, что вы храните дома.</p></div><span class="count-label">Всего: {{ products|length }}</span></div>
+<div class="product-grid">
+  {% for product in products %}
+    {% include 'catalog/includes/product_card.html' %}
+  {% empty %}
+    <div class="empty-state"><h2>Продуктов пока нет</h2><p>Каталог пуст. Добавьте продукты в консольной версии.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

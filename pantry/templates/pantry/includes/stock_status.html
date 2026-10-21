@@ -1,0 +1,7 @@
+{% if stock.expiry_date < today %}
+  <span class="status status-expired">Срок истёк</span>
+{% elif stock.expiry_date == today %}
+  <span class="status status-soon">Использовать сегодня</span>
+{% else %}
+  <span class="status status-fresh">В сроке годности</span>
+{% endif %}

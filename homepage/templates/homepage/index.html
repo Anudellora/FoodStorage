@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Обзор{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">ПОРЯДОК НА ВАШЕЙ КУХНЕ</p>
+    <h1>Всё нужное —<br>под рукой.</h1>
+    <p class="hero-description">Знайте, что осталось дома, следите за сроками годности и планируйте покупки без лишнего.</p>
+    <a class="button" href="{% url 'catalog:list' %}">Посмотреть продукты <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero-note">
+    <span class="note-icon" aria-hidden="true">✳</span>
+    <p class="eyebrow">МАЛЕНЬКИЕ ПРИВЫЧКИ</p>
+    <h2>Сначала используйте то,<br>что скоро закончится.</h2>
+    <p>Партии отсортированы по сроку годности: самые срочные всегда в начале списка.</p>
+    <a href="{% url 'pantry:list' %}">Проверить сроки <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+<div class="section-heading"><h2>Ваша кладовая</h2><span class="muted">Всё на своих местах</span></div>
+<section class="feature-grid">
+  <a class="feature-card" href="{% url 'catalog:list' %}"><span class="eyebrow">01 / КАТАЛОГ</span><h3>Продукты <span>↗</span></h3><p>Названия, единицы измерения и минимальный запас каждого продукта.</p></a>
+  <a class="feature-card" href="{% url 'pantry:list' %}"><span class="eyebrow">02 / СРОКИ ГОДНОСТИ</span><h3>Партии <span>↗</span></h3><p>Количество, сроки годности и подробная информация о каждом поступлении.</p></a>
+</section>
+{% endblock %}

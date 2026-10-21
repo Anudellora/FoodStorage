@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name|default:'Продукт не найден' }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'catalog:list' %}">← Все продукты</a>
+{% if product %}
+  <div class="page-heading"><div><p class="eyebrow">ПРОДУКТ / {{ product.id }}</p><h1>{{ product.name }}</h1></div></div>
+  <section class="detail-panel"><h2>Остаток и запас</h2><p class="quantity">{{ quantity|floatformat:'-2' }} <span>{{ product.unit }}</span></p><p>{{ stock_status }}</p><p class="muted">Минимальный запас: {{ product.minimum_quantity|floatformat:'-2' }} {{ product.unit }}. Просроченные партии не учитываются.</p></section>
+  <div class="section-heading"><h2>Партии продукта</h2></div>
+  <div class="product-grid">{% for stock in stocks %}<article class="product-card"><h3><a href="{% url 'pantry:detail' stock.id %}">Партия №{{ stock.id }}</a></h3><p>{{ stock.quantity|floatformat:'-2' }} {{ product.unit }}</p><p>Годен до {{ stock.expiry_date|date:'d.m.Y' }}</p></article>{% empty %}<p class="empty-state">У продукта пока нет партий.</p>{% endfor %}</div>
+{% else %}
+  <div class="empty-state"><h1>Продукт не найден</h1><p>Продукта с таким идентификатором нет в каталоге.</p></div>
+{% endif %}
+{% endblock %}

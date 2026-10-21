@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#244b3c">
+  <title>{% block title %}FoodStorage{% endblock %} · Домашняя кладовая</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{% static 'homepage/css/style.css' %}">
+  <script defer src="{% static 'homepage/js/main.js' %}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{% url 'homepage:index' %}" aria-label="FoodStorage — главная">
+        <img src="{% static 'homepage/img/logo.svg' %}" alt="" width="38" height="38">
+        <span>Food<span class="brand-light">Storage</span><small>ДОМАШНЯЯ КЛАДОВАЯ</small></span>
+      </a>
+      {% include 'includes/navigation.html' %}
+    </div>
+  </header>
+  <main class="shell main-content" id="content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="shell site-footer">
+    <span>© <span id="current-year"></span> FoodStorage</span>
+    <span>Больше порядка. Меньше лишних покупок.</span>
+  </footer>
+</body>
+</html>
