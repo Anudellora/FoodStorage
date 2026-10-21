@@ -10,3 +10,8 @@ htmlcov/
 *.log
 data/inventory.json
 data/.*.tmp
+data/django.sqlite3
+data/*-journal
+data/*-wal
+data/*-shm
+staticfiles/
