@@ -7,12 +7,17 @@
       <h1>Партии продуктов</h1>
       <p class="muted">Сначала те, которые нужно использовать раньше.</p>
     </div>
-    <span class="count-label">Всего: {{ stocks|length }}</span>
+    <a class="button" href="{% url 'pantry:create' %}">Добавить партию</a>
   </div>
   <div class="filter-form">
     <a class="button" href="{% url 'pantry:available' %}">Запасы на выбранную дату →</a>
     <a class="table-link" href="{% url 'pantry:expiring' %}">Просроченные и срочные партии</a>
   </div>
+  <form method="get" class="filter-form filters-grid">
+    {% include 'includes/form_fields.html' %}
+    <button class="button" type="submit">Применить</button>
+    <a class="table-link" href="{% url 'pantry:list' %}">Сбросить</a>
+  </form>
   <div class="table-wrap">
     <table>
       <caption class="visually-hidden">Партии по возрастанию срока годности</caption>
@@ -44,4 +49,5 @@
       </tbody>
     </table>
   </div>
+{% include 'includes/pagination.html' %}
 {% endblock %}

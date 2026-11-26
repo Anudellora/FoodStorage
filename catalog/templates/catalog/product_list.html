@@ -7,21 +7,13 @@
       <h1>Продукты</h1>
       <p class="muted">Каталог того, что вы храните дома.</p>
     </div>
-    <span class="count-label">Всего: {{ products|length }}</span>
+    <a class="button" href="{% url 'catalog:create' %}">Добавить продукт</a>
   </div>
   <form method="get" class="filter-form" role="search">
-    <div>
-      <label for="product-query">Поиск по названию</label>
-      <input type="search" id="product-query" name="q" value="{{ query }}" maxlength="120" placeholder="Например, молоко">
-    </div>
+    {% include 'includes/form_fields.html' %}
     <button class="button" type="submit">Найти</button>
-    {% if query %}
-      <a class="table-link" href="{% url 'catalog:list' %}">Сбросить</a>
-    {% endif %}
+    <a class="table-link" href="{% url 'catalog:list' %}">Сбросить</a>
   </form>
-  {% if error %}
-    <p class="error-message" role="alert">{{ error }}</p>
-  {% endif %}
   <div class="product-grid">
     {% for product in products %}
       {% include 'catalog/includes/product_card.html' %}
@@ -37,4 +29,5 @@
       </div>
     {% endfor %}
   </div>
+{% include 'includes/pagination.html' %}
 {% endblock %}

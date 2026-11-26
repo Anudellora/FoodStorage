@@ -1,81 +1,165 @@
-"""Партии, поиск по дате, покупки и SQL-статистика."""
+"""Фильтрация, статистика и изменение запасов через ORM и Django Forms."""
+from datetime import timedelta
 
-from datetime import date, timedelta
-
-from django.shortcuts import render
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import Q
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_http_methods, require_POST
 
-from db.database import select
-from db.inventory import get_shopping_list, get_stocks, stock_from_row
+from foodstorage.forms import AvailableForm, StatisticsForm
+from foodstorage.pagination import paginate
+from foodstorage.queries import shopping_items, statistics_context
+from .forms import (ConsumeForm, DisposeForm, SORT_FIELDS, StockFilterForm,
+                    StockForm)
+from .models import Stock
+
+
+def find_stock(stock_id):
+    if stock_id > 2**63 - 1:
+        raise Http404
+    return get_object_or_404(Stock.objects.with_product(), pk=stock_id)
 
 
 def stock_list(request):
-    return render(request, "pantry/stock_list.html", {
-        "stocks": get_stocks(), "today": timezone.localdate(),
-    })
+    form = StockFilterForm(request.GET)
+    stocks = Stock.objects.with_product()
+    valid = form.is_valid()
+    if valid:
+        data = form.cleaned_data
+        state = data["status"] or "active"
+        if state != "all":
+            stocks = stocks.filter(status=state)
+        if data["product"]:
+            stocks = stocks.filter(product=data["product"])
+        if data["date"]:
+            stocks = stocks.available_on(data["date"])
+        if data["q"]:
+            query = data["q"].casefold()
+            stocks = stocks.filter(Q(product__search_name__contains=query)
+                                   | Q(product__unit__icontains=query))
+        stocks = stocks.order_by(*SORT_FIELDS[data["sort"] or "expiry"])
+    else:
+        stocks = stocks.none()
+    context = paginate(request, stocks)
+    context.update(stocks=context["page_obj"], form=form,
+                   today=timezone.localdate())
+    return render(request, "pantry/stock_list.html", context,
+                  status=200 if valid else 400)
 
 
 def stock_detail(request, stock_id):
-    rows = (select("stock_detail", (stock_id,))
-            if stock_id <= 2**63 - 1 else [])
-    stock = stock_from_row(rows[0]) if rows else None
     return render(request, "pantry/stock_detail.html", {
-        "stock": stock, "today": timezone.localdate(),
-    }, status=200 if stock else 404)
+        "stock": find_stock(stock_id), "today": timezone.localdate(),
+        "consume_form": ConsumeForm(), "dispose_form": DisposeForm(),
+    })
 
 
 def available(request):
-    value = request.GET.get("date", "")
-    context = {"selected_date": value, "stocks": [], "searched": False}
-    if value:
-        try:
-            selected = date.fromisoformat(value)
-            if selected.isoformat() != value:
-                raise ValueError
-        except ValueError:
-            context["error"] = "Укажите дату в формате ГГГГ-ММ-ДД."
-            return render(
-                request, "pantry/available.html", context, status=400,
-            )
-        context.update({
-            "stocks": get_stocks("available", (value,)),
-            "today": selected, "searched": True,
-        })
-    return render(request, "pantry/available.html", context)
+    form = AvailableForm(request.GET if request.GET else None)
+    context = {"form": form, "stocks": [], "searched": False}
+    valid = form.is_valid() if form.is_bound else True
+    if form.is_bound and valid:
+        day = form.cleaned_data["date"]
+        context.update(stocks=Stock.objects.available_on(day).with_product(),
+                       today=day, searched=True)
+    return render(request, "pantry/available.html", context,
+                  status=200 if valid else 400)
 
 
 def expiring(request):
     today = timezone.localdate()
-    cutoff = today + timedelta(days=3)
     return render(request, "pantry/expiring.html", {
-        "stocks": get_stocks("urgent", (cutoff.isoformat(),)),
-        "today": today,
+        "stocks": Stock.objects.active().filter(
+            expiry_date__lte=today + timedelta(days=3),
+        ).with_product(), "today": today,
     })
 
 
 def shopping(request):
     today = timezone.localdate()
     return render(request, "pantry/shopping.html", {
-        "items": get_shopping_list(today), "today": today,
+        "items": shopping_items(today), "today": today,
     })
 
 
 def statistics(request):
-    today = timezone.localdate().isoformat()
-    try:
-        threshold = int(request.GET.get("min_batches", "1"))
-        if not 0 <= threshold <= 100000:
-            raise ValueError
-    except ValueError:
+    form = StatisticsForm(request.GET)
+    if not form.is_valid():
         return render(request, "pantry/statistics.html", {
             "error": "Введите целое число партий от 0 до 100000.",
         }, status=400)
-    return render(request, "pantry/statistics.html", {
-        "summary": select("summary", (today, today))[0],
-        "expiry_range": select("expiry_range")[0],
-        "product_totals": select("product_totals", (today,)),
-        "unit_totals": select("unit_totals", (today,)),
-        "batch_groups": select("batch_groups", (threshold,)),
-        "without_stocks": select("without_stocks"),
-        "threshold": threshold,
-    })
+    threshold = form.cleaned_data["min_batches"]
+    return render(request, "pantry/statistics.html", statistics_context(
+        timezone.localdate(), 1 if threshold is None else threshold,
+    ))
+
+
+@require_http_methods(["GET", "POST"])
+@transaction.atomic
+def stock_edit(request, stock_id=None):
+    stock = find_stock(stock_id) if stock_id is not None else None
+    form = StockForm(request.POST if request.method == "POST" else None,
+                     instance=stock)
+    if request.method == "POST" and form.is_valid():
+        if stock is None:
+            stock = form.save()
+        else:
+            # Не перезаписывать партию, закрытую другим запросом.
+            changed = Stock.objects.filter(pk=stock.pk).active().update(
+                product=form.cleaned_data["product"],
+                quantity=form.cleaned_data["quantity"],
+                expiry_date=form.cleaned_data["expiry_date"],
+            )
+            if not changed:
+                form.add_error(None, "Партия уже закрыта.")
+                return render(request, "object_form.html", {
+                    "form": form, "title": "Изменить партию",
+                    "back_url": stock.get_absolute_url(),
+                }, status=400)
+        messages.success(request, "Партия сохранена.")
+        return redirect(stock)
+    return render(request, "object_form.html", {
+        "form": form, "title": "Изменить партию" if stock else "Новая партия",
+        "back_url": stock.get_absolute_url() if stock else "/stocks/",
+    }, status=400 if request.method == "POST" else 200)
+
+
+@require_POST
+def stock_consume(request, stock_id):
+    stock = find_stock(stock_id)
+    form = ConsumeForm(request.POST)
+    if form.is_valid():
+        try:
+            stock.consume(form.cleaned_data["quantity"])
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, "Расход сохранён.")
+            return redirect(stock)
+    return render(request, "object_form.html", {
+        "form": form, "title": "Расход партии",
+        "back_url": stock.get_absolute_url(),
+    }, status=400)
+
+
+@require_POST
+def stock_dispose(request, stock_id):
+    stock = find_stock(stock_id)
+    form = DisposeForm(request.POST)
+    if form.is_valid():
+        try:
+            stock.dispose()
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(
+                request, "Партия списана. Запись сохранена в истории.")
+            return redirect(stock)
+    return render(request, "object_form.html", {
+        "form": form, "title": "Списание партии",
+        "back_url": stock.get_absolute_url(),
+    }, status=400)

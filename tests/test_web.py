@@ -7,6 +7,11 @@ import pytest
 from django.test import Client, override_settings
 
 from db.import_json import import_inventory
+from django.core.management import call_command
+from catalog.models import Product
+from pantry.models import Stock
+
+pytestmark = pytest.mark.django_db
 
 
 @pytest.fixture
@@ -21,6 +26,7 @@ def browser(tmp_path, raw_inventory, monkeypatch):
         INVENTORY_JSON_PATH=path, DEBUG=False, ALLOWED_HOSTS=["testserver"],
         INVENTORY_DB_PATH=database,
     ):
+        call_command("import_legacy", source=database)
         yield Client()
 
 
@@ -54,15 +60,10 @@ def test_missing_objects_and_routes_return_404(browser, url):
 
 
 def test_empty_collections_show_helpful_messages(browser, tmp_path):
-    path = tmp_path / "empty.json"
-    path.write_text('{"products": [], "stocks": []}', encoding="utf-8")
-    database = tmp_path / "empty.sqlite"
-    import_inventory(path, database)
-    with override_settings(INVENTORY_DB_PATH=database):
-        assert "Продуктов пока нет" in browser.get(
-            "/products/"
-        ).content.decode()
-        assert "Партий пока нет" in browser.get("/stocks/").content.decode()
+    Stock.objects.all().delete()
+    Product.objects.all().delete()
+    assert "Продуктов пока нет" in browser.get("/products/").content.decode()
+    assert "Партий пока нет" in browser.get("/stocks/").content.decode()
 
 
 @pytest.mark.parametrize("url, text", [
@@ -72,7 +73,7 @@ def test_empty_collections_show_helpful_messages(browser, tmp_path):
     ("/shopping/", "Молоко"),
     ("/statistics/", "Кладовая в цифрах"),
 ])
-def test_sql_scenarios_are_available_in_browser(browser, url, text):
+def test_orm_scenarios_are_available_in_browser(browser, url, text):
     response = browser.get(url)
     assert response.status_code == 200
     assert text in response.content.decode()
@@ -106,12 +107,9 @@ def test_invalid_statistics_threshold_returns_400(browser, value):
 
 
 def test_html_is_escaped_and_database_changes_reach_pages(browser):
-    from db.database import get_connection
-
-    with get_connection() as conn:
-        conn.execute("UPDATE products SET name = ? WHERE id = ?",
-                     ('<script>alert("x")</script>', 1))
-    conn.close()
+    product = Product.objects.get(pk=1)
+    product.name = '<script>alert("x")</script>'
+    product.save()
     html = browser.get("/products/").content.decode()
     assert "&lt;script&gt;" in html
     assert '<script>alert("x")</script>' not in html

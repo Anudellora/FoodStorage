@@ -1,15 +1,15 @@
-"""Главная страница со сводкой из SQLite и общий обработчик 404."""
+"""Главная страница со сводкой через ORM и общий обработчик 404."""
 
 from django.shortcuts import render
 from django.utils import timezone
 
-from db.database import select
+from foodstorage.queries import summary
 
 
 def index(request):
-    today = timezone.localdate().isoformat()
+    today = timezone.localdate()
     return render(request, "homepage/index.html", {
-        "summary": select("summary", (today, today))[0],
+        "summary": summary(today),
     })
 
 

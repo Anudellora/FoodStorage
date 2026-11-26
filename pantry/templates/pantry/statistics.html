@@ -30,6 +30,7 @@
         <span>просроченных партий</span>
       </div>
     </section>
+<p class="muted">В истории: списано {{ summary.disposed }}, израсходовано {{ summary.consumed }}.</p>
     {% if expiry_range.total %}
       <p class="muted">Сроки годности партий: от {{ expiry_range.nearest }} до {{ expiry_range.latest }}.</p>
     {% endif %}

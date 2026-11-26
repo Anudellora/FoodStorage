@@ -24,6 +24,7 @@
       </div>
     </header>
     <main class="shell main-content" id="content">
+      {% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
       {% block content %}
       {% endblock %}
     </main>

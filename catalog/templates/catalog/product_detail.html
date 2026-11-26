@@ -9,12 +9,17 @@
         <h1>{{ product.name }}</h1>
       </div>
     </div>
+    <div class="filter-form">
+      <a class="button" href="{% url 'catalog:edit' product.id %}">Изменить продукт</a>
+      <a class="table-link" href="{% url 'pantry:create' %}">Добавить партию</a>
+    </div>
+    {% if product.image %}<img class="product-photo" src="{{ product.image.url }}" alt="{{ product.name }}">{% endif %}
     <section class="detail-panel">
       <h2>Остаток и запас</h2>
       <p class="quantity">{{ quantity|floatformat:'-2' }} <span>{{ product.unit }}</span>
       </p>
       <p>{{ stock_status }}</p>
-      <p class="muted">Минимальный запас: {{ product.minimum_quantity|floatformat:'-2' }} {{ product.unit }}. Просроченные партии не учитываются.</p>
+      <p class="muted">Минимальный запас: {{ product.minimum_quantity|floatformat:'-2' }} {{ product.unit }}. Просроченные и закрытые партии не учитываются.</p>
     </section>
     <div class="section-heading">
       <h2>Партии продукта</h2>
@@ -26,7 +31,7 @@
             <a href="{% url 'pantry:detail' stock.id %}">Партия №{{ stock.id }}</a>
           </h3>
           <p>{{ stock.quantity|floatformat:'-2' }} {{ product.unit }}</p>
-          <p>Годен до {{ stock.expiry_date|date:'d.m.Y' }}</p>
+          <p>{{ stock.get_status_display }}</p><p>Годен до {{ stock.expiry_date|date:'d.m.Y' }}</p>
         </article>
       {% empty %}
         <p class="empty-state">У продукта пока нет партий.</p>

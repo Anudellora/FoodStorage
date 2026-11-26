@@ -16,3 +16,7 @@ data/*-journal
 data/*-wal
 data/*-shm
 staticfiles/
+
+media/
+data/backups/
+data/admin-access.txt

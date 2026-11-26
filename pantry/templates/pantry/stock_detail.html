@@ -17,6 +17,22 @@
       <p>Годен до {{ stock.expiry_date|date:'d.m.Y' }}</p>
       <a class="text-link" href="{% url 'catalog:detail' stock.product.id %}">Перейти к продукту →</a>
     </section>
+    {% if stock.status == 'active' %}
+    <a class="button" href="{% url 'pantry:edit' stock.id %}">Изменить партию</a>
+    <div class="feature-grid action-panels">
+      <form method="post" action="{% url 'pantry:consume' stock.id %}" class="detail-panel">
+        <h2>Использовать продукт</h2>{% csrf_token %}
+        {% include 'includes/form_fields.html' with form=consume_form %}
+        <button class="button" type="submit">Учесть расход</button>
+      </form>
+      <form method="post" action="{% url 'pantry:dispose' stock.id %}" class="detail-panel">
+        <h2>Списать партию</h2><p>Исключить из запасов и сохранить в истории.</p>
+        {% csrf_token %}
+        {% include 'includes/form_fields.html' with form=dispose_form %}
+        <button class="button" type="submit">Списать</button>
+      </form>
+    </div>
+    {% else %}<p class="notice">Партия закрыта и сохранена в истории.</p>{% endif %}
   {% else %}
     <div class="empty-state">
       <h1>Партия не найдена</h1>

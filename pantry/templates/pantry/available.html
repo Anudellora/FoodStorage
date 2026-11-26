@@ -10,10 +10,7 @@
     </div>
   </div>
   <form method="get" class="filter-form">
-    <div>
-      <label for="available-date">Дата проверки</label>
-      <input type="date" id="available-date" name="date" value="{{ selected_date }}" required>
-    </div>
+    {% include 'includes/form_fields.html' %}
     <button type="submit" class="button">Проверить запасы</button>
   </form>
   <p class="muted">Проверка срока годности текущих партий. Будущие списания и поступления не прогнозируются.</p>

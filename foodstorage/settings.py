@@ -1,4 +1,4 @@
-"""Настройки локального учебного проекта; предметные данные вне ORM."""
+"""Настройки локального учебного проекта; предметные данные через ORM."""
 
 import os
 from pathlib import Path
@@ -18,8 +18,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "homepage",
-    "catalog",
-    "pantry",
+    "catalog.apps.CatalogConfig",
+    "pantry.apps.PantryConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -39,6 +39,7 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "foodstorage.context_processors.inventory_context",
     ]},
 }]
 WSGI_APPLICATION = "foodstorage.wsgi.application"
@@ -48,7 +49,7 @@ DATABASES = {"default": {
     "NAME": BASE_DIR / "data" / "django.sqlite3",
 }}
 LANGUAGE_CODE = "ru-ru"
-TIME_ZONE = "Europe/Istanbul"
+TIME_ZONE = "Europe/Moscow"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
@@ -57,3 +58,12 @@ INVENTORY_JSON_PATH = BASE_DIR / "data" / "inventory.json"
 INVENTORY_DB_PATH = Path(os.environ.get(
     "FOODSTORAGE_DB", BASE_DIR / "data" / "foodstorage.sqlite",
 ))
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+INTERNAL_IPS = ["127.0.0.1", "::1"]
+# Панель включается явно только в среде разработки.
+ENABLE_DEBUG_TOOLBAR = DEBUG and os.environ.get("DJANGO_TOOLBAR") == "1"
+if ENABLE_DEBUG_TOOLBAR:
+    INSTALLED_APPS += ["debug_toolbar"]
+    MIDDLEWARE.insert(1, "debug_toolbar.middleware.DebugToolbarMiddleware")

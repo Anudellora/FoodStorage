@@ -109,3 +109,17 @@ td a:hover { text-decoration: underline; }
   .metric-grid { gap: 10px; }
   .metric-card { padding: 16px; }
 }
+
+/* Формы и действия ПР11 */
+.entry-form { max-width: 680px; }
+.form-field { margin-bottom: 16px; min-width: 0; }
+.form-field label { display: block; margin-bottom: 6px; font-weight: 600; }
+.form-field input:not([type=checkbox]), .form-field select { width: 100%; }
+.form-field input[type=checkbox] { width: auto; }
+.form-field small { display: block; margin-top: 6px; }
+.errorlist { padding-left: 20px; margin: 8px 0; color: #a12e21; }
+.filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+.pagination-bar { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 24px; }
+.notice { padding: 16px; background: #e5f0e7; border-radius: 12px; margin-bottom: 20px; }
+.product-photo { max-width: 100%; width: 360px; max-height: 360px; object-fit: contain; border-radius: 16px; margin-bottom: 20px; }
+.action-panels { margin-top: 24px; }

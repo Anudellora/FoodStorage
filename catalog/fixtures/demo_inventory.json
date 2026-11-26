@@ -1,0 +1,46 @@
+[
+  {
+    "model": "catalog.product",
+    "pk": 1,
+    "fields": {
+      "name": "Молоко",
+      "search_name": "молоко",
+      "unit": "л",
+      "minimum_quantity": "5.000",
+      "slug": "milk-demo",
+      "image": ""
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 2,
+    "fields": {
+      "name": "Рис",
+      "search_name": "рис",
+      "unit": "кг",
+      "minimum_quantity": "1.000",
+      "slug": "rice-demo",
+      "image": ""
+    }
+  },
+  {
+    "model": "pantry.stock",
+    "pk": 1,
+    "fields": {
+      "product": 1,
+      "quantity": "2.000",
+      "expiry_date": "2027-12-01",
+      "status": "active"
+    }
+  },
+  {
+    "model": "pantry.stock",
+    "pk": 2,
+    "fields": {
+      "product": 2,
+      "quantity": "3.000",
+      "expiry_date": "2028-01-01",
+      "status": "active"
+    }
+  }
+]
