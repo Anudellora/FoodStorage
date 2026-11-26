@@ -67,3 +67,5 @@ ID/FK, ограничения, регрессии страниц, поиск к�
 README обновлён. Изменения ПР9–ПР11 объединены общей реализацией;
 итоговая контрольная точка Git имеет префикс PR9:.
 Результат: URL → view → Django ORM → SQLite → context → HTML.
+
+Репозиторий проекта: [FoodStorage](https://github.com/Anudellora/FoodStorage).

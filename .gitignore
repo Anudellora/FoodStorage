@@ -20,3 +20,7 @@ staticfiles/
 media/
 data/backups/
 data/admin-access.txt
+
+# Локальные отчёты Word
+*.docx
+*.doc
